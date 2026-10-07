@@ -42,8 +42,9 @@ Interview story: minor, but stacks into "I internalize team conventions fast."
 ## Ticket 5: Unit test for server-key-only flag filtering
 Difficulty: Medium — 4h. Skills: DRF, security-relevant testing.
 Story: as a maintainer, I want `_additional_filters` behaviour (client keys never see `is_server_key_only` flags) pinned at the view level.
-Read first: [views.py#L1075-L1085](../../api/features/views.py#L1075-L1085), [authentication.py#L37-L41](../../api/environments/authentication.py#L37-L41). Check existing coverage in [test_unit_features_views.py](../../api/tests/unit/features/test_unit_features_views.py) first.
-Acceptance: ☐ parametrized client vs server key ☐ asserts presence/absence of the flag in response.
+Read first: [views.py#L1075-L1085](../../api/features/views.py#L1075-L1085), [authentication.py#L37-L41](../../api/environments/authentication.py#L37-L41). Check existing coverage in [test_unit_features_views.py](../../api/tests/unit/features/test_unit_features_views.py) first: client-key absence is already pinned at L993, server-key presence at L1056 and cache isolation at L1076. The gap is the interaction with hide-disabled: L1079-L1080 return before L1082-L1083 is reached (risk-register #13).
+Acceptance: ☐ parametrized over `hide_disabled_flags` (None/False/True) × client/server key ☐ asserts presence/absence of an *enabled* server-key-only flag in the response ☐ if the True × client case fails, the PR carries the fix (compose filters instead of returning early) rather than a skipped test.
+**Check:** before writing code, predict from L1075-L1085 alone which of the six cases returns the flag to a client key, then confirm your test reproduces exactly that row.
 Could go wrong: cache decorators interfering — disable/vary settings via fixtures.
 Interview story: "I tested an authorization filter disguised as a query filter" (great security vocabulary).
 

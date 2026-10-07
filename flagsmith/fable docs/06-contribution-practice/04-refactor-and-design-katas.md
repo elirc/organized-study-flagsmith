@@ -3,7 +3,7 @@
 Senior exercises. Most produce *documents and diffs in a fork*, not upstream PRs — the skill under training is judgment under constraint. Self-grading criteria per kata.
 
 ## Kata 1: Untangle a boundary leak
-Move the server-key-only filtering decision ([views.py#L1075-L1085](../../api/features/views.py#L1075-L1085)) conceptually into a policy object/service so any future flags-serving path (edge, documents) applies it uniformly. Deliverable: diff + a paragraph on what breaks if a second read path forgets this filter today.
+Move the server-key-only filtering decision ([views.py#L1075-L1085](../../api/features/views.py#L1075-L1085)) conceptually into a policy object/service so any future flags-serving path (edge, documents) applies it uniformly. Deliverable: diff + a paragraph on what breaks if a second read path forgets this filter today. The current method already shows one way it can be lost: the hide-disabled branch at L1079-L1080 returns before the client-key check (risk-register #13). **Check:** your policy object must make that ordering bug impossible to write, for example by composing independent predicates.
 Grade — Solid: the filter has one home and both call sites use it. Strong: you found whether the environment-document path has an equivalent rule (read [util/mappers/](../../api/util/mappers/)) and reconciled or explained the difference.
 
 ## Kata 2: Design the true outbox
